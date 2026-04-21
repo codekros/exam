@@ -1,0 +1,42 @@
+Question 1 
+----------
+
+py_script.py
+-----------
+import boto3
+import csv
+import io
+
+s3 = boto3.client("s3")
+
+bucket_name = "student-etl-krishna"
+input_key = "sales_file - sales_file.csv"
+output_key = "output/filtered.csv"
+
+response = s3.get_object(Bucket=bucket_name, Key=input_key)
+csv_data = response["Body"].read().decode("utf-8")
+
+input_stream = io.StringIO(csv_data)
+reader = csv.DictReader(input_stream)
+
+output_stream = io.StringIO()
+writer = csv.DictWriter(output_stream, fieldnames=reader.fieldnames)
+writer.writeheader()
+
+for row in reader:
+    try:
+        if float(row["amount"]) > 1000:
+            writer.writerow(row)
+    except ValueError:
+        continue
+
+s3.put_object(
+    Bucket=bucket_name,
+    Key=output_key,
+    Body=output_stream.getvalue()
+)
+
+print(f"Filtered file uploaded to s3://{bucket_name}/{output_key}")
+
+
+
