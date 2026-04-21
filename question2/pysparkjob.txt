@@ -1,0 +1,15 @@
+from pyspark.sql import SparkSession
+
+spark = SparkSession.builder.appName("CountRecords").getOrCreate()
+
+# 🔹 Your processed file path
+input_path = "s3://student-pipeline-krishna/processed/users_file - users_file.csv"
+
+df = spark.read.option("header", "true").csv(input_path)
+
+count = df.count()
+
+print(f"Total records: {count}")
+
+spark.stop()
+
